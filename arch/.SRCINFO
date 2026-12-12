@@ -9,19 +9,9 @@ pkgbase = hf-downloader
 	depends = glibc
 	depends = libgcc
 	depends = ca-certificates
-	provides = huggingface-downloader-bin=0.3.2-1
-	provides = huggingface-downloader=0.3.2-1
-	provides = huggingface-dl=0.3.2-1
-	provides = huggingface-dl-bin=0.3.2-1
-	conflicts = huggingface-downloader-bin
-	conflicts = huggingface-downloader
-	conflicts = huggingface-dl
-	conflicts = huggingface-dl-bin
-	replaces = huggingface-downloader-bin
-	replaces = huggingface-dl-bin
 	options = !strip
 	options = !debug
-	source = https://github.com/delfianto/hf-downloader/releases/download/arch-v0.3.2-1/huggingface-downloader-v0.3.2-linux-x86_64.tar.gz
-	sha256sums = 1e1d3d5c7872ce2d4f17940b49955251c0eb3da4e11f488fa17f04db7665027f
+	source = https://github.com/delfianto/hf-downloader/releases/download/v0.3.2/huggingface-downloader-v0.3.2-linux-x86_64.tar.gz
+	sha256sums = 8cf07323907540ed52a5530bcdd2933b91e0ffe71607ab8dd83e0fd49369fe11
 
 pkgname = hf-downloader

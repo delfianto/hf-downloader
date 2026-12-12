@@ -7,13 +7,10 @@ url='https://github.com/delfianto/hf-downloader'
 license=('MIT')
 groups=('tc')
 depends=('glibc' 'libgcc' 'ca-certificates')
-provides=("huggingface-downloader-bin=$pkgver-$pkgrel" "huggingface-downloader=$pkgver-$pkgrel" "huggingface-dl=$pkgver-$pkgrel" "huggingface-dl-bin=$pkgver-$pkgrel")
-conflicts=('huggingface-downloader-bin' 'huggingface-downloader' 'huggingface-dl' 'huggingface-dl-bin')
-replaces=('huggingface-downloader-bin' 'huggingface-dl-bin')
 options=('!strip' '!debug')
 _archive="huggingface-downloader-v$pkgver-linux-x86_64"
-source=("$url/releases/download/arch-v$pkgver-$pkgrel/$_archive.tar.gz")
-sha256sums=('1e1d3d5c7872ce2d4f17940b49955251c0eb3da4e11f488fa17f04db7665027f')
+source=("$url/releases/download/v$pkgver/$_archive.tar.gz")
+sha256sums=('8cf07323907540ed52a5530bcdd2933b91e0ffe71607ab8dd83e0fd49369fe11')
 
 package() {
     cd "$srcdir/$_archive"
