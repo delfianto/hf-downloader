@@ -1,5 +1,5 @@
 pkgname=hf-downloader
-pkgver=0.3.1
+pkgver=0.3.1.tc
 pkgrel=2
 pkgdesc='Flat-file downloader for Hugging Face model artifacts'
 arch=('x86_64')
