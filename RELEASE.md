@@ -1,5 +1,3 @@
-# hf-downloader 0.3.2-1
-
 Initial proper Arch Linux package release.
 
 ## Install

@@ -7,13 +7,18 @@ url='https://github.com/delfianto/hf-downloader'
 license=('MIT')
 groups=('tc')
 depends=('glibc' 'libgcc' 'ca-certificates')
+makedepends=('cargo')
 options=('!strip' '!debug')
-_archive="huggingface-downloader-v$pkgver-linux-x86_64"
-source=("$url/releases/download/v$pkgver/$_archive.tar.gz")
-sha256sums=('8cf07323907540ed52a5530bcdd2933b91e0ffe71607ab8dd83e0fd49369fe11')
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+sha256sums=('8f505e9c5f79511ac65ee28ecd58b7d9c3fbda3dfa946063ee223f39c6bcdb7a')
+
+build() {
+    cd "$srcdir/$pkgname-$pkgver"
+    cargo build --release --locked
+}
 
 package() {
-    cd "$srcdir/$_archive"
-    install -Dm0755 hfdl "$pkgdir/usr/bin/hfdl"
+    cd "$srcdir/$pkgname-$pkgver"
+    install -Dm0755 target/release/hfdl "$pkgdir/usr/bin/hfdl"
     install -Dm0644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

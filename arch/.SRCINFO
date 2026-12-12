@@ -6,12 +6,13 @@ pkgbase = hf-downloader
 	arch = x86_64
 	groups = tc
 	license = MIT
+	makedepends = cargo
 	depends = glibc
 	depends = libgcc
 	depends = ca-certificates
 	options = !strip
 	options = !debug
-	source = https://github.com/delfianto/hf-downloader/releases/download/v0.3.2/huggingface-downloader-v0.3.2-linux-x86_64.tar.gz
-	sha256sums = 8cf07323907540ed52a5530bcdd2933b91e0ffe71607ab8dd83e0fd49369fe11
+	source = https://github.com/delfianto/hf-downloader/releases/download/v0.3.2/hf-downloader-0.3.2.tar.gz
+	sha256sums = 8f505e9c5f79511ac65ee28ecd58b7d9c3fbda3dfa946063ee223f39c6bcdb7a
 
 pkgname = hf-downloader
