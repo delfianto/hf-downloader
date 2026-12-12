@@ -13,6 +13,6 @@ pkgbase = hf-downloader
 	options = !strip
 	options = !debug
 	source = https://github.com/delfianto/hf-downloader/releases/download/v0.3.2/hf-downloader-0.3.2.tar.gz
-	sha256sums = 8f505e9c5f79511ac65ee28ecd58b7d9c3fbda3dfa946063ee223f39c6bcdb7a
+	sha256sums = 89f968a9a42c333b566352cd044ec76b9e302cdb646e3df96cf49fbd2ba50a60
 
 pkgname = hf-downloader
