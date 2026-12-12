@@ -5,6 +5,7 @@ pkgdesc='Flat-file downloader for Hugging Face model artifacts'
 arch=('x86_64')
 url='https://github.com/delfianto/hf-downloader'
 license=('MIT')
+groups=('tc')
 depends=('glibc' 'libgcc' 'ca-certificates')
 provides=("huggingface-downloader-bin=$pkgver-$pkgrel" "huggingface-downloader=$pkgver-$pkgrel" "huggingface-dl=$pkgver-$pkgrel" "huggingface-dl-bin=$pkgver-$pkgrel")
 conflicts=('huggingface-downloader-bin' 'huggingface-downloader' 'huggingface-dl' 'huggingface-dl-bin')
