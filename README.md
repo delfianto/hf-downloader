@@ -23,7 +23,7 @@ makepkg -si
 
 ### Build from source
 
-Source builds require Rust 1.100.0 or later. Starting with v0.3.0, run
+Source builds require Rust 1.100.1 or later. Starting with v0.3.0, run
 `hfdl` in scripts that used `hfd`.
 
 ```sh
