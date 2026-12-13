@@ -29,9 +29,10 @@ async fn run(cli: Cli) -> Result<()> {
     if cli.jobs.is_none() {
         cli.jobs = config.max_download_jobs.or(Some(4));
     }
-    if cli.token.is_none() {
-        cli.token = config.huggingface_token;
+    if cli.parts.is_none() {
+        cli.parts = config.max_parallel_parts_per_job.or(Some(8));
     }
+    cli.token = config::resolve_token(cli.token.as_deref(), &config);
     let repo = cli.repo.validate()?;
     let hub = Hub::new(&cli)?;
     let files = hub.tree(&repo, &cli.revision).await?;
@@ -80,7 +81,7 @@ async fn run(cli: Cli) -> Result<()> {
         &cli.revision,
         plan,
         cli.jobs.unwrap_or(4),
-        config.max_parallel_parts_per_job.unwrap_or(1),
+        cli.parts.unwrap_or(8),
         cli.quiet,
     )
     .await

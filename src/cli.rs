@@ -31,8 +31,11 @@ pub struct Cli {
     pub token: Option<String>,
     #[arg(long, default_value = "https://huggingface.co")]
     pub endpoint: String,
-    #[arg(short = 'j', long, value_parser = parse_jobs)]
+    #[arg(short = 'j', long, value_parser = parse_positive_usize)]
     pub jobs: Option<usize>,
+    /// Concurrent HTTP range requests per file
+    #[arg(short = 'p', long, value_parser = parse_positive_usize)]
+    pub parts: Option<usize>,
     /// Read settings from this TOML file instead of the default config path
     #[arg(long)]
     pub config: Option<PathBuf>,
@@ -88,7 +91,7 @@ impl Repo {
     }
 }
 
-fn parse_jobs(value: &str) -> std::result::Result<usize, String> {
+fn parse_positive_usize(value: &str) -> std::result::Result<usize, String> {
     match value.parse() {
         Ok(0) | Err(_) => Err("must be a positive integer".into()),
         Ok(value) => Ok(value),
@@ -103,6 +106,7 @@ mod tests {
         let c = Cli::try_parse_from(["hfdl", "a/b"]).unwrap();
         assert_eq!(c.revision, "main");
         assert_eq!(c.jobs, None);
+        assert_eq!(c.parts, None);
         assert_eq!(c.output, PathBuf::from("."));
     }
     #[test]

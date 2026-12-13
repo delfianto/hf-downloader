@@ -6,8 +6,8 @@
 # Number of model files to download concurrently. Default: 4.
 # max_download_jobs = 4
 
-# Concurrent HTTP range requests per model file. Default: 1.
-# max_parallel_parts_per_job = 1
+# Concurrent HTTP range requests per model file. Default: 8.
+# max_parallel_parts_per_job = 8
 
 # Optional Hugging Face access token for gated/private repositories.
 # Prefer HF_TOKEN in CI or other shared environments; never commit a real token.

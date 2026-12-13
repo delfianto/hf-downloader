@@ -8,6 +8,11 @@ use reqwest::{
     header::{AUTHORIZATION, LINK},
 };
 use serde::Deserialize;
+use std::time::Duration;
+
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+const READ_TIMEOUT: Duration = Duration::from_secs(30);
+const MAX_IDLE_CONNS_PER_HOST: usize = 64;
 
 #[derive(Clone)]
 pub struct Hub {
@@ -25,18 +30,33 @@ struct TreeEntry {
 
 impl Hub {
     pub fn new(cli: &Cli) -> Result<Self> {
+        let endpoint = Url::parse(&cli.endpoint).map_err(|_| Error::Http {
+            status: StatusCode::BAD_REQUEST,
+            message: "invalid --endpoint URL".into(),
+        })?;
+        let client = Client::builder()
+            .user_agent(concat!("hfdl/", env!("CARGO_PKG_VERSION")))
+            .http1_only()
+            .tcp_nodelay(true)
+            .pool_max_idle_per_host(MAX_IDLE_CONNS_PER_HOST)
+            .connect_timeout(CONNECT_TIMEOUT)
+            .read_timeout(READ_TIMEOUT)
+            .build()?;
         Ok(Self {
-            client: Client::builder().build()?,
-            endpoint: Url::parse(&cli.endpoint).map_err(|_| Error::Http {
-                status: StatusCode::BAD_REQUEST,
-                message: "invalid --endpoint URL".into(),
-            })?,
+            client,
+            endpoint,
             token: cli.token.clone(),
         })
     }
+    fn is_endpoint_origin(&self, url: &Url) -> bool {
+        url.scheme() == self.endpoint.scheme()
+            && url.host_str() == self.endpoint.host_str()
+            && url.port_or_known_default() == self.endpoint.port_or_known_default()
+    }
     fn request(&self, url: Url) -> reqwest::RequestBuilder {
+        let attach_auth = self.is_endpoint_origin(&url);
         let r = self.client.get(url);
-        if let Some(t) = &self.token {
+        if attach_auth && let Some(t) = &self.token {
             r.header(AUTHORIZATION, format!("Bearer {t}"))
         } else {
             r
@@ -146,11 +166,32 @@ pub fn status_error(status: StatusCode, subject: &str, message: String) -> Error
 #[cfg(test)]
 mod tests {
     use super::*;
+    use clap::Parser;
+
     #[test]
     fn parses_next_link() {
         assert_eq!(
             next_link("<x?cursor=a>; rel=\"next\""),
             Some("x?cursor=a".into())
         );
+    }
+
+    #[test]
+    fn scopes_auth_to_endpoint_origin() {
+        let cli =
+            Cli::try_parse_from(["hfdl", "o/r", "--endpoint", "https://huggingface.co"]).unwrap();
+        let hub = Hub::new(&cli).unwrap();
+        assert!(hub.is_endpoint_origin(
+            &Url::parse("https://huggingface.co/o/r/resolve/main/a.gguf").unwrap()
+        ));
+        assert!(!hub.is_endpoint_origin(
+            &Url::parse("https://cas-bridge.xethub.hf.co/xet-bridge-us/blob").unwrap()
+        ));
+        assert!(!hub.is_endpoint_origin(
+            &Url::parse("http://huggingface.co/o/r/resolve/main/a.gguf").unwrap()
+        ));
+        assert!(!hub.is_endpoint_origin(
+            &Url::parse("https://huggingface.co:8443/o/r/resolve/main/a.gguf").unwrap()
+        ));
     }
 }

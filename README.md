@@ -43,7 +43,7 @@ and `.onnx` files, plus shard index companions such as
 `.safetensors.index.json`, and writes their basenames into the output directory.
 
 ```sh
-hfdl org/model -o models -r main -j 8
+hfdl org/model -o models -r main -j 8 -p 8
 hfdl org/model --all --repo-dir -o models
 hfdl org/model -i Q4           # downloads all matching Q4 GGUFs
 hfdl org/model -i Q4_K_M       # downloads only that specific quant
@@ -61,7 +61,10 @@ refuses basename collisions; use `--repo-dir` to write to
 `<output>/<owner>/<repo>/` while preserving remote directories. Use `-y` /
 `--yes` to skip interactive selection and download all matching artifacts.
 
-Authentication uses `--token` or the `HF_TOKEN` environment variable. Use
+Authentication resolves in order: `--token`, `HF_TOKEN` (or legacy
+`HUGGING_FACE_HUB_TOKEN`), `huggingface_token` in `hfd.toml`, and the official
+Hugging Face CLI token file (`$HF_TOKEN_PATH`, `$HF_HOME/token`,
+`$XDG_CACHE_HOME/huggingface/token`, or `~/.cache/huggingface/token`). Use
 `--endpoint` for a compatible Hub endpoint. Downloads resume from local `.part`
 files when the server validates byte ranges, and completed same-size files are
 skipped.
@@ -76,8 +79,8 @@ By default hfdl reads `$XDG_CONFIG_HOME/hfd.toml`, falling back to
 # Defaults for downloads that do not pass -j.
 max_download_jobs = 4
 
-# Concurrent HTTP range requests per model file. Default: 1.
-max_parallel_parts_per_job = 1
+# Concurrent HTTP range requests per model file (when -p is omitted). Default: 8.
+max_parallel_parts_per_job = 8
 
 # Used when neither --token nor HF_TOKEN is provided.
 huggingface_token = "hf_..."
