@@ -26,7 +26,7 @@ build *flags:
         cargo build
         exit 0
     fi
-    RUSTFLAGS="-C target-cpu=native" cargo build --release
+    cargo build --release
     if ! command -v upx >/dev/null 2>&1; then
         echo "build: upx not found in PATH" >&2
         exit 1
@@ -41,8 +41,13 @@ build *flags:
         echo "compressed $path"
     done
 
+# Build optimized binaries for local testing without LTO or UPX
+fast:
+    cargo build --profile fast
+
+# Run the primary binary with incremental development builds
 run *args:
-    cargo run --release --bin {{ primary }} -- {{ args }}
+    cargo run --bin {{ primary }} -- {{ args }}
 
 test *flags:
     #!/usr/bin/env bash
