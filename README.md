@@ -16,7 +16,7 @@ previous package, answer `y`. You can also build the package from the
 checksum-verified release archive with `makepkg -si`:
 
 ```sh
-git clone --branch v0.3.2 https://github.com/delfianto/hf-downloader.git
+git clone --branch v0.3.3 https://github.com/delfianto/hf-downloader.git
 cd hf-downloader/arch
 makepkg -si
 ```

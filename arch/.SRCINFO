@@ -1,6 +1,6 @@
 pkgbase = hf-downloader
 	pkgdesc = Flat-file downloader for Hugging Face model artifacts
-	pkgver = 0.3.2
+	pkgver = 0.3.3
 	pkgrel = 1
 	url = https://github.com/delfianto/hf-downloader
 	arch = x86_64
@@ -12,7 +12,7 @@ pkgbase = hf-downloader
 	depends = ca-certificates
 	options = !strip
 	options = !debug
-	source = https://github.com/delfianto/hf-downloader/releases/download/v0.3.2/hf-downloader-0.3.2.tar.gz
-	sha256sums = 89f968a9a42c333b566352cd044ec76b9e302cdb646e3df96cf49fbd2ba50a60
+	source = https://github.com/delfianto/hf-downloader/releases/download/v0.3.3/hf-downloader-0.3.3.tar.gz
+	sha256sums = ef39c3ee79e5c3d605ad0cc4b1ea6152e4c52f6042cca051b8b9fbd645ad06c0
 
 pkgname = hf-downloader

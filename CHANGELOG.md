@@ -1,0 +1,40 @@
+# Changelog
+
+All notable changes to `hf-downloader` are documented here.
+
+## [0.3.3] - 2026-12-15
+
+### Added
+
+- `-p` / `--parts` CLI option to configure concurrent HTTP range requests per file
+  (default: `8`, configurable via `max_parallel_parts_per_job` in `hfd.toml`).
+- Official Hugging Face token discovery across `--token`, `HF_TOKEN`, legacy
+  `HUGGING_FACE_HUB_TOKEN`, `huggingface_token` in `hfd.toml`, and token files at
+  `$HF_TOKEN_PATH`, `$HF_HOME/token`, `$XDG_CACHE_HOME/huggingface/token`, or
+  `~/.cache/huggingface/token`.
+- Local `fast` Cargo profile (`just fast`) for incremental optimized builds without
+  LTO or UPX.
+
+### Changed
+
+- Transfers now run over pooled HTTP/1.1 connections with `tcp_nodelay`, connect/read
+  timeouts, and origin-scoped `Authorization` headers so redirected CDN range requests
+  open independent TCP streams without leaking credentials.
+- Multi-part downloads replace temporary `.part.<n>` piece files and post-download
+  stitching with an ordered sliding-window range pipeline (2–16 MiB chunks, bounded
+  global stream concurrency, transient retry/backoff, and signed CDN URL reuse/refresh)
+  feeding an 8 MiB buffered sequential `.part` writer.
+- Interrupted multi-part transfers now resume directly from any validated contiguous
+  `.part` prefix instead of restarting from zero or falling back to a single stream.
+- Default `max_parallel_parts_per_job` increased from `1` to `8`.
+
+### Packaging
+
+- Arch package staging writes sources and build artifacts under `arch/src` and final
+  packages to `arch/pkg`.
+
+## [0.3.2] - 2026-12-12
+
+### Added
+
+- Initial Arch Linux package building from the tagged source archive (`tc` group).

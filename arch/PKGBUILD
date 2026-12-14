@@ -1,5 +1,5 @@
 pkgname=hf-downloader
-pkgver=0.3.2
+pkgver=0.3.3
 pkgrel=1
 pkgdesc='Flat-file downloader for Hugging Face model artifacts'
 arch=('x86_64')
@@ -13,7 +13,7 @@ PKGDEST="$startdir/pkg"
 SRCDEST="$startdir/src"
 BUILDDIR="$startdir/src/build"
 source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('89f968a9a42c333b566352cd044ec76b9e302cdb646e3df96cf49fbd2ba50a60')
+sha256sums=('ef39c3ee79e5c3d605ad0cc4b1ea6152e4c52f6042cca051b8b9fbd645ad06c0')
 
 build() {
     mkdir -p "$startdir/pkg"
