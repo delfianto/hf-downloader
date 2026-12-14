@@ -1,44 +1,27 @@
-Release 0.3.3.
+## weight-dl v0.5
 
-## Highlights
+The downloader now supports Hugging Face and Civitai. The command has changed
+from `hfdl` to `wdl`. Update your scripts. Existing `hfd.toml` settings still
+work when `wdl.toml` is absent.
 
-- Parallel HTTP/1.1 range pipeline: pooled `tcp_nodelay` HTTP/1.1 streams with
-  origin-scoped `Authorization` headers open independent TCP connections to redirected
-  CDN hosts without leaking Hub credentials.
-- Zero piece-stitching disk I/O: replaces temporary `.part.<n>` piece files and
-  post-download copying with an ordered sliding-window range pipeline (`-p` / `--parts`,
-  default `8`) feeding an 8 MiB buffered sequential `.part` writer with transient
-  retry/backoff and parallel `.part` prefix resume.
-- Official Hugging Face token discovery: resolves `--token`, `HF_TOKEN`,
-  `HUGGING_FACE_HUB_TOKEN`, `hfd.toml`, and `$HF_TOKEN_PATH` / `$HF_HOME/token` /
-  `$XDG_CACHE_HOME/huggingface/token` / `~/.cache/huggingface/token`.
+```sh
+wdl org/model --dry-run
+wdl civitai:12345 --all --dry-run --json
+```
+
+Both providers share parallel transfers, retries and resumable `.part` files.
+The downloader checks the full byte range before resuming and verifies
+Civitai SHA-256 hashes when available. Set `CIVITAI_API_KEY` for Civitai
+and `HF_TOKEN` for Hugging Face.
 
 ## Install
 
-```bash
-sudo pacman -U hf-downloader-0.3.3-1-x86_64.pkg.tar.zst
+On Arch Linux x86_64, download the package below and run
+
+```sh
+sudo pacman -U ./weight-dl-0.5.0-1-x86_64.pkg.tar.zst
 ```
 
-## Package
-
-- Package: `hf-downloader`
-- Version: `0.3.3-1`
-- Architecture: `x86_64`
-- Installs: `/usr/bin/hfdl`
-- Package group: `tc`
-
-The package belongs to the `tc` group. To hold these locally built packages at their
-installed version, add this to `/etc/pacman.conf`:
-
-```ini
-IgnoreGroup = tc
-```
-
-## Contents
-
-- Installs the `hfdl` CLI to `/usr/bin`.
-- Resumable, concurrent flat-file Hugging Face model downloads.
-
-## Notes
-
-See [CHANGELOG.md](CHANGELOG.md) for the full change list.
+For a source build, extract `weight-dl-0.5.0.tar.gz` and run
+`cargo install --locked --path .` inside the extracted directory.
+Rust 1.100.1 or later is required.

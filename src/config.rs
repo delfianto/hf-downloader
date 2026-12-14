@@ -12,13 +12,24 @@ pub struct Config {
     pub max_download_jobs: Option<usize>,
     pub max_parallel_parts_per_job: Option<usize>,
     pub huggingface_token: Option<String>,
+    pub civitai_api_key: Option<String>,
 }
 
 pub fn default_path() -> Option<PathBuf> {
     non_empty_env("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .or_else(|| non_empty_env("HOME").map(|home| PathBuf::from(home).join(".config")))
-        .map(|dir| dir.join("hfd.toml"))
+        .map(|dir| config_path(&dir))
+}
+
+fn config_path(dir: &Path) -> PathBuf {
+    let current = dir.join("wdl.toml");
+    let legacy = dir.join("hfd.toml");
+    if matches!(current.try_exists(), Ok(false)) && legacy.exists() {
+        legacy
+    } else {
+        current
+    }
 }
 
 pub fn resolve_token(cli_or_env_token: Option<&str>, config: &Config) -> Option<String> {
@@ -27,6 +38,23 @@ pub fn resolve_token(cli_or_env_token: Option<&str>, config: &Config) -> Option<
         config.huggingface_token.as_deref(),
         |key| env::var_os(key),
     )
+}
+
+pub fn civitai_key(cli: Option<&str>, config: &Config) -> Option<String> {
+    cli.and_then(clean_token)
+        .or_else(|| {
+            env::var("CIVITAI_API_KEY")
+                .ok()
+                .as_deref()
+                .and_then(clean_token)
+        })
+        .or_else(|| {
+            env::var("CIVITAI_TOKEN")
+                .ok()
+                .as_deref()
+                .and_then(clean_token)
+        })
+        .or_else(|| config.civitai_api_key.as_deref().and_then(clean_token))
 }
 
 fn non_empty_env(key: &str) -> Option<OsString> {
@@ -111,9 +139,16 @@ pub fn load(explicit: Option<&PathBuf>) -> Result<Config> {
         return Ok(Config::default());
     };
     match std::fs::read_to_string(&path) {
+        // TOML diagnostics can echo the line containing a credential.
         Ok(text) => toml::from_str(&text).map_err(|source| Error::ConfigToml {
             path: path.display().to_string(),
-            source,
+            line: source.span().map_or(1, |span| {
+                text.as_bytes()[..span.start]
+                    .iter()
+                    .filter(|&&b| b == b'\n')
+                    .count()
+                    + 1
+            }),
         }),
         Err(source) if source.kind() == std::io::ErrorKind::NotFound && explicit.is_none() => {
             Ok(Config::default())
@@ -149,8 +184,7 @@ mod tests {
         fn new(label: &str) -> Self {
             static COUNTER: AtomicUsize = AtomicUsize::new(0);
             let id = COUNTER.fetch_add(1, Ordering::Relaxed);
-            let dir =
-                env::temp_dir().join(format!("hfdl-test-{label}-{}-{id}", std::process::id()));
+            let dir = env::temp_dir().join(format!("wdl-test-{label}-{}-{id}", std::process::id()));
             fs::create_dir_all(&dir).unwrap();
             Self(dir)
         }
@@ -165,6 +199,29 @@ mod tests {
     fn fake_env<'a>(vars: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<OsString> + 'a {
         let map: HashMap<&str, &str> = vars.iter().copied().collect();
         move |key| map.get(key).map(|value| OsString::from(*value))
+    }
+
+    #[test]
+    fn prefers_wdl_config_and_preserves_legacy_settings() {
+        let dir = TempDir::new("config");
+        let legacy = dir.0.join("hfd.toml");
+        let current = dir.0.join("wdl.toml");
+        assert_eq!(config_path(&dir.0), current);
+        fs::write(&legacy, "max_download_jobs=2").unwrap();
+        assert_eq!(config_path(&dir.0), legacy);
+        assert!(load(Some(&current)).is_err());
+        fs::write(&current, "max_download_jobs=3").unwrap();
+        assert_eq!(config_path(&dir.0), current);
+    }
+
+    #[test]
+    fn malformed_config_does_not_echo_values() {
+        let dir = TempDir::new("malformed");
+        let path = dir.0.join("wdl.toml");
+        fs::write(&path, "max_download_jobs=1\ncivitai_api_key='placeholder").unwrap();
+        let error = load(Some(&path)).unwrap_err().to_string();
+        assert!(error.contains("line 2"));
+        assert!(!error.contains("placeholder"));
     }
 
     #[test]
@@ -230,7 +287,7 @@ mod tests {
             Some("file_placeholder_val")
         );
 
-        // hfd.toml overrides the official HF token file.
+        // wdl.toml overrides the official HF token file.
         assert_eq!(
             resolve_token_with(
                 None,
@@ -241,7 +298,7 @@ mod tests {
             Some("toml_placeholder_val")
         );
 
-        // Legacy HUGGING_FACE_HUB_TOKEN env var overrides hfd.toml and token file.
+        // Legacy HUGGING_FACE_HUB_TOKEN env var overrides wdl.toml and token file.
         assert_eq!(
             resolve_token_with(
                 None,

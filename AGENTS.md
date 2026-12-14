@@ -1,21 +1,22 @@
-# hf-downloader contributor guide
+# weight-dl contributor guide
 
 ## Scope
 
-`hfdl` is a small, flat-file Hugging Face model downloader. Keep it focused:
+`wdl` is a small, flat-file Hugging Face and Civitai model downloader. Keep it focused:
 do not add cache/blob storage, symlinks, manifests, a server, a TUI, or proxy
 management unless the requested task explicitly expands that scope.
 
 The untracked `HuggingFaceModelDownloader/` directory is a Go reference only;
-do not edit it as part of work on `hfdl`.
+do not edit it as part of work on `wdl`.
 
 ## Layout
 
 - `src/cli.rs`: command-line arguments and repository validation.
 - `src/config.rs`: TOML config discovery and precedence.
-- `src/hub.rs`: Hugging Face tree discovery and URL/status handling.
+- `src/providers.rs` and `src/providers/`: provider routing, discovery, and URL/status handling.
+- `src/http.rs`: shared HTTP client and origin-scoped authentication.
 - `src/plan.rs`: file selection, remote-path safety, output layout.
-- `src/transfer.rs`: concurrent streaming, resume, and atomic completion.
+- `src/transfer.rs` and `src/transfer/`: concurrent streaming, resume, and atomic completion.
 - `src/tui.rs`: interactive file selection prompt.
 - `tests/live_hub.rs`: opt-in live discovery tests; never download model data.
 
@@ -39,9 +40,9 @@ Run commands from the repository root. Use `cargo check` for quick feedback.
 | Task | Command |
 | --- | --- |
 | Build for development | `just build --debug` |
-| Run `hfdl` in development | `just run` followed by program arguments |
+| Run `wdl` in development | `just run` followed by program arguments |
 | Build with moderate optimization and incremental compilation | `just fast` |
-| Run the optimized local build | `cargo run --profile fast --bin hfdl -- <args>` |
+| Run the optimized local build | `cargo run --profile fast --bin wdl -- <args>` |
 | Build for distribution with UPX | `just build` |
 
 The optional `fast` profile skips LTO and UPX. It creates separate artifacts

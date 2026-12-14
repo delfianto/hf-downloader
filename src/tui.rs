@@ -1,9 +1,19 @@
 use crate::{
-    cli::Repo,
+    cli::{Cli, Repo},
     error::{Error, Result},
-    plan::{RemoteFile, format_bytes},
+    plan::RemoteFile,
 };
 use inquire::MultiSelect;
+use std::io::IsTerminal;
+
+pub fn can_prompt(cli: &Cli) -> bool {
+    !cli.dry_run
+        && !cli.json
+        && !cli.quiet
+        && !cli.yes
+        && std::io::stdin().is_terminal()
+        && std::io::stdout().is_terminal()
+}
 
 struct FileItem(RemoteFile);
 
@@ -35,5 +45,36 @@ pub fn prompt_selection(repo: &Repo, files: Vec<RemoteFile>) -> Result<Option<Ve
             inquire::InquireError::OperationCanceled | inquire::InquireError::OperationInterrupted,
         ) => Ok(None),
         Err(err) => Err(Error::Prompt(err.to_string())),
+    }
+}
+
+fn format_bytes(bytes: u64) -> String {
+    const KIB: u64 = 1024;
+    const MIB: u64 = 1024 * KIB;
+    const GIB: u64 = 1024 * MIB;
+    const TIB: u64 = 1024 * GIB;
+
+    if bytes >= TIB {
+        format!("{:.2} TB", bytes as f64 / TIB as f64)
+    } else if bytes >= GIB {
+        format!("{:.2} GB", bytes as f64 / GIB as f64)
+    } else if bytes >= MIB {
+        format!("{:.2} MB", bytes as f64 / MIB as f64)
+    } else if bytes >= KIB {
+        format!("{:.2} KB", bytes as f64 / KIB as f64)
+    } else {
+        format!("{bytes} B")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn format_bytes_examples() {
+        assert_eq!(format_bytes(500), "500 B");
+        assert_eq!(format_bytes(1024), "1.00 KB");
+        assert_eq!(format_bytes(10 * 1024 * 1024), "10.00 MB");
+        assert_eq!(format_bytes(4 * 1024 * 1024 * 1024), "4.00 GB");
     }
 }

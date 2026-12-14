@@ -1,8 +1,8 @@
-pkgbase = hf-downloader
-	pkgdesc = Flat-file downloader for Hugging Face model artifacts
-	pkgver = 0.3.3
+pkgbase = weight-dl
+	pkgdesc = Flat-file downloader for Hugging Face and Civitai model artifacts
+	pkgver = 0.5.0
 	pkgrel = 1
-	url = https://github.com/delfianto/hf-downloader
+	url = https://github.com/delfianto/weight-dl
 	arch = x86_64
 	groups = tc
 	license = MIT
@@ -12,7 +12,7 @@ pkgbase = hf-downloader
 	depends = ca-certificates
 	options = !strip
 	options = !debug
-	source = https://github.com/delfianto/hf-downloader/releases/download/v0.3.3/hf-downloader-0.3.3.tar.gz
-	sha256sums = ef39c3ee79e5c3d605ad0cc4b1ea6152e4c52f6042cca051b8b9fbd645ad06c0
+	source = https://github.com/delfianto/weight-dl/releases/download/v0.5/weight-dl-0.5.0.tar.gz
+	sha256sums = f0bd1cb636176d8a61071356bea0f60ede1b980f5eb53d1e96ba5331519d8ef1
 
-pkgname = hf-downloader
+pkgname = weight-dl

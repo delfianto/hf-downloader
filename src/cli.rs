@@ -4,16 +4,16 @@ use std::path::PathBuf;
 
 #[derive(Debug, Clone, Parser)]
 #[command(
-    name = "hfdl",
+    name = "wdl",
     version,
-    about = "Download Hugging Face model files directly"
+    about = "Download Hugging Face and Civitai model files directly"
 )]
 pub struct Cli {
-    /// Repository in OWNER/REPO form
+    /// Hugging Face OWNER/REPO, Civitai model ID, civitai:ID or Civitai URL
     pub repo: RepoArg,
     #[arg(short, long, default_value = ".")]
     pub output: PathBuf,
-    /// Preserve remote paths in OUTPUT/OWNER/REPO
+    /// Use OUTPUT/OWNER/REPO or OUTPUT/civitai/VERSION_ID
     #[arg(long)]
     pub repo_dir: bool,
     #[arg(short = 'r', long, default_value = "main")]
@@ -27,10 +27,15 @@ pub struct Cli {
     /// Include all repository files instead of default model artifacts
     #[arg(long)]
     pub all: bool,
-    #[arg(short = 't', long, env = "HF_TOKEN")]
+    /// Hugging Face bearer token
+    #[arg(short = 't', long, env = "HF_TOKEN", hide_env_values = true)]
     pub token: Option<String>,
-    #[arg(long, default_value = "https://huggingface.co")]
-    pub endpoint: String,
+    /// Civitai bearer key (also reads CIVITAI_API_KEY or CIVITAI_TOKEN)
+    #[arg(long)]
+    pub civitai_api_key: Option<String>,
+    /// Override the selected provider's API origin
+    #[arg(long)]
+    pub endpoint: Option<String>,
     #[arg(short = 'j', long, value_parser = parse_positive_usize)]
     pub jobs: Option<usize>,
     /// Concurrent HTTP range requests per file
@@ -71,12 +76,13 @@ impl RepoArg {
         let Some((owner, name)) = self.0.split_once('/') else {
             return Err(Error::InvalidRepo(self.0.clone()));
         };
-        if owner.is_empty()
-            || name.is_empty()
-            || name.contains('/')
-            || owner.contains("..")
-            || name.contains("..")
-        {
+        if [owner, name].iter().any(|s| {
+            s.is_empty()
+                || *s == "."
+                || s.contains("..")
+                || s.contains(['/', '\\', ':'])
+                || s.chars().any(char::is_control)
+        }) {
             return Err(Error::InvalidRepo(self.0.clone()));
         }
         Ok(Repo {
@@ -103,7 +109,7 @@ mod tests {
     use super::*;
     #[test]
     fn defaults() {
-        let c = Cli::try_parse_from(["hfdl", "a/b"]).unwrap();
+        let c = Cli::try_parse_from(["wdl", "a/b"]).unwrap();
         assert_eq!(c.revision, "main");
         assert_eq!(c.jobs, None);
         assert_eq!(c.parts, None);

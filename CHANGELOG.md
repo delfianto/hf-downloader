@@ -1,6 +1,16 @@
 # Changelog
 
-All notable changes to `hf-downloader` are documented here.
+All notable changes to `weight-dl` are documented here.
+
+## [0.5.0] - 2026-12-15
+
+- Renamed the project to `weight-dl` and the executable from `hfdl` to `wdl`.
+- Prefer `wdl.toml` while retaining `hfd.toml` as a fallback.
+- Added Civitai model IDs, model and version URLs, file selection, and
+  SHA-256 verification when a digest is published.
+- Grouped providers behind one discovery interface and shared transfer engine.
+- Validate full resume ranges, reject conflicting partial paths and avoid
+  displaying configuration lines that may contain credentials.
 
 ## [0.3.3] - 2026-12-15
 

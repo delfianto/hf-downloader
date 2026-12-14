@@ -1,7 +1,7 @@
-# Example hfdl configuration.
+# Example wdl configuration.
 #
-# Copy this file to $XDG_CONFIG_HOME/hfd.toml (or ~/.config/hfd.toml), or use:
-# hfdl --config /path/to/hfd.toml OWNER/REPO
+# Copy this file to $XDG_CONFIG_HOME/wdl.toml (or ~/.config/wdl.toml), or use:
+# wdl --config /path/to/wdl.toml OWNER/REPO
 
 # Number of model files to download concurrently. Default: 4.
 # max_download_jobs = 4

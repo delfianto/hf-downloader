@@ -1,23 +1,23 @@
 mod cli;
 mod config;
 mod error;
-mod hub;
+mod http;
 mod plan;
+mod providers;
 mod transfer;
 mod tui;
 
 use clap::Parser;
 use cli::Cli;
 use error::Result;
-use hub::Hub;
 use plan::{build_plan, select_files};
-use std::io::IsTerminal;
+use providers::Discovery;
 use tui::prompt_selection;
 
 #[tokio::main]
 async fn main() {
     if let Err(error) = run(Cli::parse()).await {
-        eprintln!("hfdl: {error}");
+        eprintln!("wdl: {error}");
         std::process::exit(1);
     }
 }
@@ -25,34 +25,15 @@ async fn main() {
 async fn run(cli: Cli) -> Result<()> {
     let config = config::load(cli.config.as_ref())?;
     config.validate()?;
-    let mut cli = cli;
-    if cli.jobs.is_none() {
-        cli.jobs = config.max_download_jobs.or(Some(4));
-    }
-    if cli.parts.is_none() {
-        cli.parts = config.max_parallel_parts_per_job.or(Some(8));
-    }
-    cli.token = config::resolve_token(cli.token.as_deref(), &config);
-    let repo = cli.repo.validate()?;
-    let hub = Hub::new(&cli)?;
-    let files = hub.tree(&repo, &cli.revision).await?;
+    let jobs = cli.jobs.or(config.max_download_jobs).unwrap_or(4);
+    let parts = cli.parts.or(config.max_parallel_parts_per_job).unwrap_or(8);
+    let interactive = tui::can_prompt(&cli);
+    let Discovery { http, repo, files } = providers::discover(&cli, &config, interactive).await?;
     let mut selected = select_files(files, &cli)?;
-
-    let should_prompt = (cli.interactive
-        || (cli.include.is_empty() && !cli.yes && selected.len() > 1))
-        && !cli.dry_run
-        && !cli.json
-        && !cli.quiet
-        && !cli.yes
-        && std::io::stdin().is_terminal()
-        && std::io::stdout().is_terminal();
-
-    if should_prompt {
+    if interactive && (cli.interactive || (cli.include.is_empty() && selected.len() > 1)) {
         match prompt_selection(&repo, selected)? {
             Some(chosen) if chosen.is_empty() => {
-                if !cli.quiet {
-                    println!("No files selected.");
-                }
+                println!("No files selected.");
                 return Ok(());
             }
             Some(chosen) => {
@@ -75,14 +56,5 @@ async fn run(cli: Cli) -> Result<()> {
     if cli.dry_run {
         return Ok(());
     }
-    transfer::download_all(
-        hub,
-        &repo,
-        &cli.revision,
-        plan,
-        cli.jobs.unwrap_or(4),
-        cli.parts.unwrap_or(8),
-        cli.quiet,
-    )
-    .await
+    transfer::download_all(http, plan, jobs, parts, cli.quiet).await
 }

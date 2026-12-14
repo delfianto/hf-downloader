@@ -1,11 +1,11 @@
 [package]
-name = "huggingface-downloader"
-version = "0.3.3"
+name = "weight-dl"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.100.1"
 license = "MIT"
-repository = "https://github.com/delfianto/hf-downloader"
-description = "A small flat-file downloader for Hugging Face model artifacts"
+repository = "https://github.com/delfianto/weight-dl"
+description = "A small flat-file downloader for Hugging Face and Civitai model artifacts"
 
 [features]
 default = ["rustls-tls"]
@@ -13,7 +13,7 @@ rustls-tls = ["reqwest/rustls"]
 native-tls = ["reqwest/native-tls"]
 
 [[bin]]
-name = "hfdl"
+name = "wdl"
 path = "src/main.rs"
 
 [dependencies]
@@ -26,6 +26,7 @@ regex = "1"
 reqwest = { version = "0.13", default-features = false, features = ["http2", "json", "stream"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
 thiserror = "2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs", "io-util", "net", "sync", "time"] }
 toml = "1"

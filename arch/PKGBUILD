@@ -1,9 +1,9 @@
-pkgname=hf-downloader
-pkgver=0.3.3
+pkgname=weight-dl
+pkgver=0.5.0
 pkgrel=1
-pkgdesc='Flat-file downloader for Hugging Face model artifacts'
+pkgdesc='Flat-file downloader for Hugging Face and Civitai model artifacts'
 arch=('x86_64')
-url='https://github.com/delfianto/hf-downloader'
+url='https://github.com/delfianto/weight-dl'
 license=('MIT')
 groups=('tc')
 depends=('glibc' 'libgcc' 'ca-certificates')
@@ -12,8 +12,8 @@ options=('!strip' '!debug')
 PKGDEST="$startdir/pkg"
 SRCDEST="$startdir/src"
 BUILDDIR="$startdir/src/build"
-source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
-sha256sums=('ef39c3ee79e5c3d605ad0cc4b1ea6152e4c52f6042cca051b8b9fbd645ad06c0')
+source=("$url/releases/download/v${pkgver%.0}/$pkgname-$pkgver.tar.gz")
+sha256sums=('f0bd1cb636176d8a61071356bea0f60ede1b980f5eb53d1e96ba5331519d8ef1')
 
 build() {
     mkdir -p "$startdir/pkg"
@@ -24,6 +24,6 @@ build() {
 
 package() {
     cd "$srcdir/$pkgname-$pkgver"
-    install -Dm0755 target/release/hfdl "$pkgdir/usr/bin/hfdl"
+    install -Dm0755 target/release/wdl "$pkgdir/usr/bin/wdl"
     install -Dm0644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
