@@ -2,10 +2,22 @@
 
 All notable changes to `weight-dl` are documented here.
 
+## [0.6.0] - 2026-12-15
+
+### Breaking change
+
+- Removed automatic discovery of the legacy configuration filename.
+  Rename your existing configuration file to `wdl.toml` in
+  `$XDG_CONFIG_HOME` or `~/.config` if you have not already done so.
+  Settings and token keys are unchanged.
+- A missing default configuration still uses built-in defaults. Pass
+  `--config PATH` to use a specific file. An explicitly requested file
+  must exist and parse successfully.
+
 ## [0.5.0] - 2026-12-15
 
 - Renamed the project to `weight-dl` and the executable from `hfdl` to `wdl`.
-- Prefer `wdl.toml` while retaining `hfd.toml` as a fallback.
+- Renamed the default configuration file to `wdl.toml`.
 - Added Civitai model IDs, model and version URLs, file selection, and
   SHA-256 verification when a digest is published.
 - Grouped providers behind one discovery interface and shared transfer engine.
@@ -17,9 +29,9 @@ All notable changes to `weight-dl` are documented here.
 ### Added
 
 - `-p` / `--parts` CLI option to configure concurrent HTTP range requests per file
-  (default: `8`, configurable via `max_parallel_parts_per_job` in `hfd.toml`).
+  (default: `8`, configurable via `max_parallel_parts_per_job` in the configuration file).
 - Official Hugging Face token discovery across `--token`, `HF_TOKEN`, legacy
-  `HUGGING_FACE_HUB_TOKEN`, `huggingface_token` in `hfd.toml`, and token files at
+  `HUGGING_FACE_HUB_TOKEN`, `huggingface_token` in the configuration file, and token files at
   `$HF_TOKEN_PATH`, `$HF_HOME/token`, `$XDG_CACHE_HOME/huggingface/token`, or
   `~/.cache/huggingface/token`.
 - Local `fast` Cargo profile (`just fast`) for incremental optimized builds without

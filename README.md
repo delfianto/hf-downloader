@@ -20,15 +20,15 @@ cargo install --path .
 
 ### Arch Linux (x86_64)
 
-Download the [weight-dl v0.5 Arch package](https://github.com/delfianto/weight-dl/releases/download/v0.5/weight-dl-0.5.0-1-x86_64.pkg.tar.zst)
+Download the [weight-dl v0.6 Arch package](https://github.com/delfianto/weight-dl/releases/download/v0.6/weight-dl-0.6.0-1-x86_64.pkg.tar.zst)
 and install it with
 
 ```sh
-sudo pacman -U ./weight-dl-0.5.0-1-x86_64.pkg.tar.zst
+sudo pacman -U ./weight-dl-0.6.0-1-x86_64.pkg.tar.zst
 ```
 
 The package installs `/usr/bin/wdl`. To build the package from the verified
-source archive, run `makepkg -si` in the `arch/` directory of the `v0.5` checkout.
+source archive, run `makepkg -si` in the `arch/` directory of the `v0.6` checkout.
 
 ## Usage
 
@@ -117,10 +117,9 @@ instead. Parallel downloads use up to 32 concurrent range reads across jobs.
 
 ## Configuration
 
-By default wdl reads `$XDG_CONFIG_HOME/wdl.toml`, falling back to
-`~/.config/wdl.toml` on Linux and macOS. If `wdl.toml` is missing, wdl also checks
-`hfd.toml` in the same directory for backward compatibility. Pass
-`--config /path/to/wdl.toml` to use another file.
+By default wdl reads `$XDG_CONFIG_HOME/wdl.toml` or, when `XDG_CONFIG_HOME`
+is unset, `~/.config/wdl.toml`. A missing default file is fine. Pass
+`--config /path/to/file.toml` to use a specific file.
 
 ```toml
 # Defaults for downloads that do not pass -j.

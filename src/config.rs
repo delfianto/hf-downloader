@@ -19,17 +19,7 @@ pub fn default_path() -> Option<PathBuf> {
     non_empty_env("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .or_else(|| non_empty_env("HOME").map(|home| PathBuf::from(home).join(".config")))
-        .map(|dir| config_path(&dir))
-}
-
-fn config_path(dir: &Path) -> PathBuf {
-    let current = dir.join("wdl.toml");
-    let legacy = dir.join("hfd.toml");
-    if matches!(current.try_exists(), Ok(false)) && legacy.exists() {
-        legacy
-    } else {
-        current
-    }
+        .map(|dir| dir.join("wdl.toml"))
 }
 
 pub fn resolve_token(cli_or_env_token: Option<&str>, config: &Config) -> Option<String> {
@@ -202,16 +192,12 @@ mod tests {
     }
 
     #[test]
-    fn prefers_wdl_config_and_preserves_legacy_settings() {
+    fn explicit_config_must_exist_and_is_loaded() {
         let dir = TempDir::new("config");
-        let legacy = dir.0.join("hfd.toml");
-        let current = dir.0.join("wdl.toml");
-        assert_eq!(config_path(&dir.0), current);
-        fs::write(&legacy, "max_download_jobs=2").unwrap();
-        assert_eq!(config_path(&dir.0), legacy);
-        assert!(load(Some(&current)).is_err());
-        fs::write(&current, "max_download_jobs=3").unwrap();
-        assert_eq!(config_path(&dir.0), current);
+        let path = dir.0.join("wdl.toml");
+        assert!(matches!(load(Some(&path)), Err(Error::ConfigIo { .. })));
+        fs::write(&path, "max_download_jobs=3").unwrap();
+        assert_eq!(load(Some(&path)).unwrap().max_download_jobs, Some(3));
     }
 
     #[test]

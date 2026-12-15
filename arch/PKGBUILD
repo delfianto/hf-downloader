@@ -1,5 +1,5 @@
 pkgname=weight-dl
-pkgver=0.5.0
+pkgver=0.6.0
 pkgrel=1
 pkgdesc='Flat-file downloader for Hugging Face and Civitai model artifacts'
 arch=('x86_64')
@@ -13,7 +13,7 @@ PKGDEST="$startdir/pkg"
 SRCDEST="$startdir/src"
 BUILDDIR="$startdir/src/build"
 source=("$url/releases/download/v${pkgver%.0}/$pkgname-$pkgver.tar.gz")
-sha256sums=('f0bd1cb636176d8a61071356bea0f60ede1b980f5eb53d1e96ba5331519d8ef1')
+sha256sums=('a1beb3d3a0451bfa171a3a8e403d7ae742046bed82393bde046d0f6242b8a11b')
 
 build() {
     mkdir -p "$startdir/pkg"
